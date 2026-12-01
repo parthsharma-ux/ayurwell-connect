@@ -119,6 +119,37 @@ export type Database = {
         }
         Relationships: []
       }
+      site_content: {
+        Row: {
+          content_type: string
+          created_at: string
+          id: string
+          is_published: boolean
+          payload: NonNullable<Json>
+          record_key: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          content_type: string
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          payload?: NonNullable<Json>
+          record_key: string
+          updated_at?: string
+        }
+        Update: {
+          content_type?: string
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          payload?: NonNullable<Json>
+          record_key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string

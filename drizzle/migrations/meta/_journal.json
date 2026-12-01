@@ -29,6 +29,13 @@
       "when": 1794646797278,
       "tag": "0003_harden_admin_role_helper",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796114999517,
+      "tag": "0004_create_site_content",
+      "breakpoints": true
     }
   ]
 }
