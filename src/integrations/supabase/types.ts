@@ -22,6 +22,7 @@ export type Database = {
           source: string | null
           subscribed_at: string
         }
+        ComputedFields: never
         Insert: {
           email: string
           id?: string
@@ -46,7 +47,7 @@ export type Database = {
           customer_name: string | null
           customer_phone: string | null
           id: string
-          items: Json
+          items: NonNullable<Json>
           order_type: string
           razorpay_order_id: string | null
           razorpay_payment_id: string | null
@@ -57,6 +58,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string
@@ -64,7 +66,7 @@ export type Database = {
           customer_name?: string | null
           customer_phone?: string | null
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           order_type: string
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
@@ -82,7 +84,7 @@ export type Database = {
           customer_name?: string | null
           customer_phone?: string | null
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           order_type?: string
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
@@ -102,6 +104,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string | null
@@ -122,6 +125,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -149,6 +153,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency?: string
@@ -189,6 +194,7 @@ export type Database = {
           reminder_sent: boolean | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           first_chat_at?: string | null
@@ -217,6 +223,7 @@ export type Database = {
           role: string
           session_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -250,6 +257,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
