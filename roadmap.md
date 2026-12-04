@@ -1,6 +1,7 @@
 # Roadmap
 
 - [ ] Expand secure admin content management to cover yoga, remedies, medicines, diseases, herbs, doshas, kits, and blog posts.
+- [ ] Enable visitor-visible content photo uploads — blocked until a workspace owner enables public images.
 - [x] Refresh AI Doctor as a concise, professional bilingual consultation experience.
 - [x] Add localized page-specific search titles and descriptions for remedy, herb, and dosha pages.
 - [x] Add individual Vata, Pitta, and Kapha detail URLs and include them in the sitemap.
