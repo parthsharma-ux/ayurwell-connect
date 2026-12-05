@@ -98,7 +98,7 @@ export const siteContentDefaults: Record<SiteContentType, Record<string, unknown
   medicine: medicineRecords,
   yoga: yogaRecords,
   herb: herbRecords,
-  dosha: doshas,
+  dosha: doshas.map((dosha) => ({ ...dosha })),
   kit: kitRecords,
   blog: blogPosts.map((post) => ({ ...post, image: "" })),
   category: categoryRecords,
@@ -128,6 +128,6 @@ export const bundledImageChoices = Object.entries(
     import: "default",
   }) as Record<string, string>,
 ).map(([path, url]) => ({
-  label: path.split("/").at(-1) ?? path,
+  label: path.split("/").slice(-1)[0] ?? path,
   url,
 }));

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import {
   Activity,
   ArrowLeft,
+  BookOpen,
   Download,
   LayoutDashboard,
   Leaf,
@@ -21,8 +22,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import ContentManager from "@/components/admin/ContentManager";
 
-type AdminSection = "overview" | "orders" | "subscribers";
+type AdminSection = "overview" | "orders" | "subscribers" | "content";
 type AccessState = "checking" | "signedOut" | "denied" | "unavailable" | "ready";
 type OrderRecord = {
   id: string;
@@ -231,6 +233,7 @@ const AdminPanel = () => {
     { id: "overview", label: "Overview", icon: LayoutDashboard },
     { id: "orders", label: "Orders", icon: Package },
     { id: "subscribers", label: "Subscribers", icon: Mail },
+    { id: "content", label: "Content", icon: BookOpen },
   ];
 
   const navButton = (item: typeof sections[number]) => {
@@ -272,8 +275,8 @@ const AdminPanel = () => {
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary"><ShieldCheck className="h-4 w-4" />Authorized workspace</p>
-              <h1 className="text-3xl font-semibold">{section === "overview" ? "Operations overview" : section === "orders" ? "Orders" : "Newsletter subscribers"}</h1>
-              <p className="mt-2 text-sm text-muted-foreground">{section === "overview" ? "Store activity and customer engagement at a glance." : section === "orders" ? "Recent order records and payment status." : "Manage and export newsletter signups."}</p>
+              <h1 className="text-3xl font-semibold">{section === "overview" ? "Operations overview" : section === "orders" ? "Orders" : section === "subscribers" ? "Newsletter subscribers" : "Content library"}</h1>
+              <p className="mt-2 text-sm text-muted-foreground">{section === "overview" ? "Store activity and customer engagement at a glance." : section === "orders" ? "Recent order records and payment status." : section === "subscribers" ? "Manage and export newsletter signups." : "Edit the published collections used throughout the public site."}</p>
             </div>
             <div className="flex w-full gap-2 sm:w-auto">
               <div className="relative min-w-0 flex-1 sm:w-64">
@@ -346,6 +349,8 @@ const AdminPanel = () => {
               </div>
             </section>
           )}
+
+          {section === "content" && <ContentManager />}
 
           <footer className="mt-12 flex items-center gap-2 border-t border-border pt-5 text-xs text-muted-foreground"><ShieldCheck className="h-4 w-4 text-secondary" />Administrator access is checked against your signed-in account.</footer>
         </main>
