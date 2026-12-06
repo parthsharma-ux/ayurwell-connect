@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { siteContentDefaults } from "@/data/siteContentDefaults";
+import type { SiteContentCategory, SiteContentRecord, SiteContentType } from "@/data/siteContentTypes";
 import { supabase } from "@/integrations/supabase/client";
-import type { SiteContentRecord, SiteContentType } from "@/data/siteContentTypes";
+import { localizeSiteContentRecord, type SiteLanguage } from "@/lib/siteContentLocalization";
 
 const CONTENT_PAGE_SIZE = 1000;
 
@@ -55,3 +57,23 @@ export const useAllSiteContent = (includeDrafts = false) =>
     queryFn: () => fetchSiteContentRecords(undefined, includeDrafts),
     staleTime: 30_000,
   });
+
+export const useLocalizedSiteContentCollection = <T,>(
+  contentType: SiteContentType,
+  language: SiteLanguage,
+  bundledDefaults: T[] = siteContentDefaults[contentType] as T[],
+) => {
+  const query = useSiteContentCollection<T>(contentType, bundledDefaults);
+  return {
+    ...query,
+    records: query.records.map((record) => localizeSiteContentRecord(record, language)),
+  };
+};
+
+export const useSiteContentCategories = (collection: SiteContentCategory["collection"], language: SiteLanguage) => {
+  const query = useLocalizedSiteContentCollection<SiteContentCategory>("category", language);
+  return {
+    ...query,
+    records: query.records.filter((record) => record.collection === collection),
+  };
+};

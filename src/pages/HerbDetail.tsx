@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import Layout from "@/components/layout/Layout";
 import LocalizedLink from "@/components/LocalizedLink";
 import SEO from "@/components/SEO";
-import { herbProfiles } from "@/pages/HerbMapping";
+import { herbProfiles } from "@/data/herbProfiles";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const HerbDetail = () => {

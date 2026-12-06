@@ -166,7 +166,6 @@ const ContentManager = () => {
   const [editorError, setEditorError] = useState("");
   const [mediaAvailable, setMediaAvailable] = useState(false);
   const [uploadingMedia, setUploadingMedia] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -248,7 +247,6 @@ const ContentManager = () => {
       toast.error(error instanceof Error ? error.message : "Image upload failed.");
     } finally {
       setUploadingMedia(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
     }
   };
 
@@ -474,7 +472,6 @@ const ContentManager = () => {
               uploadingMedia={uploadingMedia}
               onChange={updateDraft}
               onUpload={uploadImage}
-              fileInputRef={fileInputRef}
             />
 
             {editorType === "blog" && (
@@ -524,10 +521,9 @@ type ValueEditorProps = {
   uploadingMedia: boolean;
   onChange: (path: PathPart[], value: unknown) => void;
   onUpload: UploadHandler;
-  fileInputRef: React.RefObject<HTMLInputElement>;
 };
 
-const ValueEditor = ({ value, template, path, contentType, isEditing, mediaAvailable, uploadingMedia, onChange, onUpload, fileInputRef }: ValueEditorProps) => {
+const ValueEditor = ({ value, template, path, contentType, isEditing, mediaAvailable, uploadingMedia, onChange, onUpload }: ValueEditorProps) => {
   const key = typeof path[path.length - 1] === "string" ? String(path[path.length - 1]) : "";
   const label = key ? labelFor(key) : "Record fields";
   const isLocked = isEditing && ["id", "slug", "collection"].includes(key);
@@ -563,7 +559,6 @@ const ValueEditor = ({ value, template, path, contentType, isEditing, mediaAvail
                   uploadingMedia={uploadingMedia}
                   onChange={onChange}
                   onUpload={onUpload}
-                  fileInputRef={fileInputRef}
                 />
               </div>
             );
@@ -602,7 +597,6 @@ const ValueEditor = ({ value, template, path, contentType, isEditing, mediaAvail
               uploadingMedia={uploadingMedia}
               onChange={onChange}
               onUpload={onUpload}
-              fileInputRef={fileInputRef}
             />
           ))}
         </div>
@@ -643,32 +637,7 @@ const ValueEditor = ({ value, template, path, contentType, isEditing, mediaAvail
   }
 
   if (isImage) {
-    const selectedUrl = bundledImageChoices.some((choice) => choice.url === valueString) ? valueString : "custom-image";
-    return (
-      <div className="space-y-2">
-        <label className="text-sm font-medium">{label}</label>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Select value={selectedUrl} onValueChange={(next) => { if (next !== "custom-image") onChange(path, next); }} disabled={isLocked}>
-            <SelectTrigger className="min-w-0 flex-1"><SelectValue placeholder="Choose a site image" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="custom-image">Current image / custom URL</SelectItem>
-              {bundledImageChoices.map((choice) => <SelectItem key={choice.url} value={choice.url}>{choice.label}</SelectItem>)}
-            </SelectContent>
-          </Select>
-          <Button type="button" variant="outline" disabled={!mediaAvailable || uploadingMedia || isLocked} onClick={() => fileInputRef.current?.click()} className="shrink-0 gap-2">
-            {uploadingMedia ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-            Upload
-          </Button>
-          <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (file) void onUpload(file, path);
-          }} aria-label={`Upload ${label}`} />
-        </div>
-        <Input value={valueString} onChange={(event) => onChange(path, event.target.value)} disabled={isLocked} aria-label={`${label} path`} />
-        {!mediaAvailable && <p className="text-xs text-muted-foreground">New photo uploads are waiting for visitor-visible image storage to be enabled.</p>}
-        {valueString && <img src={valueString} alt="Selected content image" className="h-24 w-40 border border-border object-cover" />}
-      </div>
-    );
+    return <ImageField label={label} value={valueString} path={path} disabled={isLocked} mediaAvailable={mediaAvailable} uploadingMedia={uploadingMedia} onChange={onChange} onUpload={onUpload} />;
   }
 
   return (
@@ -684,6 +653,49 @@ const ValueEditor = ({ value, template, path, contentType, isEditing, mediaAvail
           disabled={isLocked}
         />
       )}
+    </div>
+  );
+};
+
+type ImageFieldProps = {
+  label: string;
+  value: string;
+  path: PathPart[];
+  disabled: boolean;
+  mediaAvailable: boolean;
+  uploadingMedia: boolean;
+  onChange: (path: PathPart[], value: unknown) => void;
+  onUpload: UploadHandler;
+};
+
+const ImageField = ({ label, value, path, disabled, mediaAvailable, uploadingMedia, onChange, onUpload }: ImageFieldProps) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const selectedUrl = bundledImageChoices.some((choice) => choice.url === value) ? value : "custom-image";
+
+  return (
+    <div className="space-y-2">
+      <label className="text-sm font-medium">{label}</label>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Select value={selectedUrl} onValueChange={(next) => { if (next !== "custom-image") onChange(path, next); }} disabled={disabled}>
+          <SelectTrigger className="min-w-0 flex-1"><SelectValue placeholder="Choose a site image" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="custom-image">Current image / custom URL</SelectItem>
+            {bundledImageChoices.map((choice) => <SelectItem key={choice.url} value={choice.url}>{choice.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Button type="button" variant="outline" disabled={!mediaAvailable || uploadingMedia || disabled} onClick={() => fileInputRef.current?.click()} className="shrink-0 gap-2">
+          {uploadingMedia ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+          Upload
+        </Button>
+        <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) void onUpload(file, path);
+          event.currentTarget.value = "";
+        }} aria-label={`Upload ${label}`} />
+      </div>
+      <Input value={value} onChange={(event) => onChange(path, event.target.value)} disabled={disabled} aria-label={`${label} path`} />
+      {!mediaAvailable && <p className="text-xs text-muted-foreground">New photo uploads are waiting for visitor-visible image storage to be enabled.</p>}
+      {value && <img src={value} alt="Selected content image" className="h-24 w-40 border border-border object-cover" />}
     </div>
   );
 };

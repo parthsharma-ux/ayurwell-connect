@@ -7,7 +7,7 @@ import { getStepImage } from "@/data/yogaStepImages";
 import { yogaAsanas, yogaCategories } from "@/data/yoga";
 import { doshas } from "@/data/doshas";
 import { diseaseTranslations, medicineTranslations, remedyTranslations, kitTranslations } from "@/lib/localizedData";
-import { herbProfiles } from "@/pages/HerbMapping";
+import { herbProfiles } from "@/data/herbProfiles";
 import type { SiteCollectionType, SiteContentSeed, SiteContentType } from "@/data/siteContentTypes";
 
 const diseaseRecords = diseases.map((disease) => {
@@ -100,7 +100,7 @@ export const siteContentDefaults: Record<SiteContentType, Record<string, unknown
   herb: herbRecords,
   dosha: doshas.map((dosha) => ({ ...dosha })),
   kit: kitRecords,
-  blog: blogPosts.map((post) => ({ ...post, image: "" })),
+  blog: blogPosts.map((post) => ({ ...post })),
   category: categoryRecords,
 };
 
