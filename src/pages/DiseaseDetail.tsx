@@ -2,18 +2,22 @@ import { useParams } from "react-router-dom";
 import { useEffect } from "react";
 import LocalizedLink from "@/components/LocalizedLink";
 import Layout from "@/components/layout/Layout";
-import { diseases } from "@/data/diseases";
-import { medicines } from "@/data/medicines";
-import { remedies } from "@/data/remedies";
+import { diseases as bundledDiseases } from "@/data/diseases";
+import { medicines as bundledMedicines } from "@/data/medicines";
+import { remedies as bundledRemedies } from "@/data/remedies";
 import { ArrowLeft, Pill, Leaf, Utensils, Activity, Clock, ChefHat, Sparkles, Heart } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { getLocalizedDisease, getLocalizedMedicine, getLocalizedRemedy, useDataTranslations } from "@/lib/localizedData";
+import { useDataTranslations } from "@/lib/localizedData";
 import { Badge } from "@/components/ui/badge";
+import { useLocalizedSiteContentCollection } from "@/hooks/useSiteContent";
 
 const DiseaseDetail = () => {
   const { id } = useParams();
   const { language, t } = useLanguage();
   const labels = useDataTranslations(language);
+  const { records: diseases } = useLocalizedSiteContentCollection("disease", language, bundledDiseases);
+  const { records: medicines } = useLocalizedSiteContentCollection("medicine", language, bundledMedicines);
+  const { records: remedies } = useLocalizedSiteContentCollection("remedy", language, bundledRemedies);
   
   const rawDisease = diseases.find((d) => d.id === id);
 
@@ -87,9 +91,9 @@ const DiseaseDetail = () => {
     return <Layout><div className="container py-20 text-center">{language === "hi" ? "रोग नहीं मिला" : "Disease not found"}</div></Layout>;
   }
 
-  const disease = getLocalizedDisease(rawDisease, language);
-  const relatedMedicines = medicines.filter((m) => m.related_diseases.includes(id || "")).map(m => getLocalizedMedicine(m, language));
-  const relatedRemedies = remedies.filter((r) => r.related_diseases.includes(id || "")).map(r => getLocalizedRemedy(r, language));
+  const disease = rawDisease;
+  const relatedMedicines = medicines.filter((m) => m.related_diseases.includes(id || ""));
+  const relatedRemedies = remedies.filter((r) => r.related_diseases.includes(id || ""));
 
   return (
     <Layout>

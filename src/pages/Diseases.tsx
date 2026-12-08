@@ -2,12 +2,13 @@ import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import LocalizedLink from "@/components/LocalizedLink";
 import Layout from "@/components/layout/Layout";
-import { diseases, diseaseCategories } from "@/data/diseases";
+import { diseases as bundledDiseases } from "@/data/diseases";
 import { Search, Filter } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useLocalizedSiteContentCollection, useSiteContentCategories } from "@/hooks/useSiteContent";
 
 // SEO JSON-LD structured data hook
-const useDiseasesSEO = (language: string) => {
+const useDiseasesSEO = (language: string, records: typeof bundledDiseases) => {
   useEffect(() => {
     document.title = language === "hi" 
       ? "रोग और स्थितियां - आयुर्वेदिक उपचार | AyurVeda"
@@ -38,8 +39,8 @@ const useDiseasesSEO = (language: string) => {
       "specialty": "Ayurveda",
       "mainEntity": {
         "@type": "ItemList",
-        "numberOfItems": diseases.length,
-        "itemListElement": diseases.slice(0, 20).map((disease, index) => ({
+        "numberOfItems": records.length,
+        "itemListElement": records.slice(0, 20).map((disease, index) => ({
           "@type": "ListItem",
           "position": index + 1,
           "item": {
@@ -77,17 +78,20 @@ const useDiseasesSEO = (language: string) => {
       const scriptEl = document.querySelector('script[type="application/ld+json"][data-page="diseases"]');
       if (scriptEl) scriptEl.remove();
     };
-  }, [language]);
+  }, [language, records]);
 };
 
 const Diseases = () => {
   const { language } = useLanguage();
+  const { records: diseases } = useLocalizedSiteContentCollection("disease", language, bundledDiseases);
+  const { records: diseaseCategoryRows } = useSiteContentCategories("disease", language);
+  const diseaseCategories = diseaseCategoryRows.map((row) => row.name);
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState(searchParams.get("category") || "");
 
   // Apply SEO structured data
-  useDiseasesSEO(language);
+  useDiseasesSEO(language, diseases);
 
   useEffect(() => {
     const urlCategory = searchParams.get("category");

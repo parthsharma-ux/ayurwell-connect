@@ -12,14 +12,21 @@ import { Badge } from "@/components/ui/badge";
 import Layout from "@/components/layout/Layout";
 import LocalizedLink from "@/components/LocalizedLink";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { yogaAsanas, yogaCategories } from "@/data/yoga";
+import { yogaAsanas as bundledYogaAsanas, yogaCategories as bundledYogaCategories } from "@/data/yoga";
 import SEOHead from "@/components/SEOHead";
+import { useLocalizedSiteContentCollection, useSiteContentCategories } from "@/hooks/useSiteContent";
 
 const Yoga = () => {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [difficulty, setDifficulty] = useState("all");
   const { language, t } = useLanguage();
+  const { records: yogaAsanas } = useLocalizedSiteContentCollection("yoga", language, bundledYogaAsanas);
+  const { records: yogaCategoryRows } = useSiteContentCategories("yoga", language);
+  const yogaCategories = [
+    bundledYogaCategories.find((category) => category.id === "all") ?? { id: "all", name: "All Types", name_hi: "सभी प्रकार" },
+    ...yogaCategoryRows.map((category) => ({ id: category.id, name: category.name, name_hi: category.name_hi ?? category.name })),
+  ];
 
   const filteredAsanas = yogaAsanas.filter((asana) => {
     const searchTerm = search.toLowerCase();

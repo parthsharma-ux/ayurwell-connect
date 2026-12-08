@@ -2,16 +2,18 @@ import { useParams } from "react-router-dom";
 import { useEffect } from "react";
 import LocalizedLink from "@/components/LocalizedLink";
 import Layout from "@/components/layout/Layout";
-import { remedies } from "@/data/remedies";
+import { remedies as bundledRemedies } from "@/data/remedies";
 import { ArrowLeft, Clock, AlertTriangle, CheckCircle, Leaf } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { getLocalizedRemedy, useDataTranslations } from "@/lib/localizedData";
+import { useDataTranslations } from "@/lib/localizedData";
 import SEO from "@/components/SEO";
+import { useLocalizedSiteContentCollection } from "@/hooks/useSiteContent";
 
 const RemedyDetail = () => {
   const { id } = useParams();
   const { language, t } = useLanguage();
   const labels = useDataTranslations(language);
+  const { records: remedies } = useLocalizedSiteContentCollection("remedy", language, bundledRemedies);
   
   const rawRemedy = remedies.find((r) => r.id === id);
 
@@ -72,7 +74,7 @@ const RemedyDetail = () => {
     return <Layout><div className="container py-20 text-center">{language === "hi" ? "उपचार नहीं मिला" : "Remedy not found"}</div></Layout>;
   }
 
-  const remedy = getLocalizedRemedy(rawRemedy, language);
+  const remedy = rawRemedy;
   const seoTitle = `${remedy.title} | AyurVeda`;
   const seoDescription = language === "hi"
     ? `${remedy.title}, ${remedy.problem} के लिए आयुर्वेदिक घरेलू उपाय। सामग्री, बनाने की विधि और सावधानियां जानें। उपयोग से पहले योग्य चिकित्सक से सलाह लें।`

@@ -2,14 +2,18 @@ import { useState, useMemo, useEffect } from "react";
 import LocalizedLink from "@/components/LocalizedLink";
 import Layout from "@/components/layout/Layout";
 import SEO from "@/components/SEO";
-import { medicines, medicineCategories } from "@/data/medicines";
+import { medicines as bundledMedicines } from "@/data/medicines";
 import { Search, Filter, Package, Tag, MessageCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import SearchSuggestions from "@/components/SearchSuggestions";
 import { phoneticMatch } from "@/lib/fuzzySearch";
+import { useLocalizedSiteContentCollection, useSiteContentCategories } from "@/hooks/useSiteContent";
 
 const PAGE_SIZE = 24;
 
 const Medicines = () => {
+  const { records: medicines } = useLocalizedSiteContentCollection("medicine", "en", bundledMedicines);
+  const { records: categoryRows } = useSiteContentCategories("medicine", "en");
+  const medicineCategories = categoryRows.map((row) => row.name);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [page, setPage] = useState(1);
@@ -23,7 +27,7 @@ const Medicines = () => {
       const matchesCategory = !category || m.category === category;
       return matchesSearch && matchesCategory;
     });
-  }, [search, category]);
+  }, [search, category, medicines]);
 
   // Reset to first page when filters change
   useEffect(() => { setPage(1); }, [search, category]);

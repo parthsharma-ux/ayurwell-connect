@@ -6,13 +6,15 @@ import { Separator } from "@/components/ui/separator";
 import Layout from "@/components/layout/Layout";
 import LocalizedLink from "@/components/LocalizedLink";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { yogaAsanas } from "@/data/yoga";
+import { yogaAsanas as bundledYogaAsanas } from "@/data/yoga";
 import { getStepImage } from "@/data/yogaStepImages";
 import SEOHead from "@/components/SEOHead";
+import { useLocalizedSiteContentCollection } from "@/hooks/useSiteContent";
 
 const YogaDetail = () => {
   const { id } = useParams();
   const { language } = useLanguage();
+  const { records: yogaAsanas } = useLocalizedSiteContentCollection("yoga", language, bundledYogaAsanas);
 
   const asana = yogaAsanas.find((y) => y.id === id);
 
@@ -224,9 +226,9 @@ const YogaDetail = () => {
 
                 {/* Step Image */}
                 <div className="h-40 overflow-hidden">
-                  {getStepImage(asana.id, step.step) ? (
+                  {step.image || getStepImage(asana.id, step.step) ? (
                     <img 
-                      src={getStepImage(asana.id, step.step)} 
+                      src={step.image || getStepImage(asana.id, step.step)} 
                       alt={`Step ${step.step}`}
                       className="w-full h-full object-cover"
                     />

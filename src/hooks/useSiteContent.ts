@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { siteContentDefaults } from "@/data/siteContentDefaults";
 import type { SiteContentCategory, SiteContentRecord, SiteContentType } from "@/data/siteContentTypes";
@@ -5,6 +6,23 @@ import { supabase } from "@/integrations/supabase/client";
 import { localizeSiteContentRecord, type SiteLanguage } from "@/lib/siteContentLocalization";
 
 const CONTENT_PAGE_SIZE = 1000;
+export const SITE_CONTENT_BOOTSTRAP_KEY = "_system:seed-complete";
+
+const useSiteContentBootstrap = () => useQuery({
+  queryKey: ["site-content", "bootstrap"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("site_content")
+      .select("id")
+      .eq("content_type", "category")
+      .eq("record_key", SITE_CONTENT_BOOTSTRAP_KEY)
+      .eq("is_published", true)
+      .maybeSingle();
+    if (error) throw error;
+    return Boolean(data);
+  },
+  staleTime: 30_000,
+});
 
 export const fetchSiteContentRecords = async (
   contentType?: SiteContentType,
@@ -44,10 +62,18 @@ export const useSiteContentCollection = <T,>(
     queryFn: () => fetchSiteContentRecords(contentType),
     staleTime: 30_000,
   });
+  const bootstrap = useSiteContentBootstrap();
+  const records = useMemo(() => {
+    if (bootstrap.data !== true || !query.data) return bundledDefaults;
+    return query.data.map((record) => record.payload as T);
+  }, [bootstrap.data, bundledDefaults, query.data]);
 
   return {
     ...query,
-    records: query.data?.map((record) => record.payload as T) ?? bundledDefaults,
+    isLoading: query.isLoading || bootstrap.isLoading,
+    isFetching: query.isFetching || bootstrap.isFetching,
+    error: query.error ?? bootstrap.error,
+    records,
   };
 };
 
@@ -64,16 +90,24 @@ export const useLocalizedSiteContentCollection = <T,>(
   bundledDefaults: T[] = siteContentDefaults[contentType] as T[],
 ) => {
   const query = useSiteContentCollection<T>(contentType, bundledDefaults);
+  const records = useMemo(
+    () => query.records.map((record) => localizeSiteContentRecord(record, language)),
+    [language, query.records],
+  );
   return {
     ...query,
-    records: query.records.map((record) => localizeSiteContentRecord(record, language)),
+    records,
   };
 };
 
 export const useSiteContentCategories = (collection: SiteContentCategory["collection"], language: SiteLanguage) => {
   const query = useLocalizedSiteContentCollection<SiteContentCategory>("category", language);
+  const records = useMemo(
+    () => query.records.filter((record) => record.collection === collection),
+    [collection, query.records],
+  );
   return {
     ...query,
-    records: query.records.filter((record) => record.collection === collection),
+    records,
   };
 };

@@ -24,7 +24,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { bundledImageChoices, initialSiteContentSeeds } from "@/data/siteContentDefaults";
 import { SITE_CONTENT_TYPES, type SiteContentRecord, type SiteContentType } from "@/data/siteContentTypes";
-import { fetchSiteContentRecords, useAllSiteContent } from "@/hooks/useSiteContent";
+import { SITE_CONTENT_BOOTSTRAP_KEY, useAllSiteContent } from "@/hooks/useSiteContent";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 
@@ -175,7 +175,8 @@ const ContentManager = () => {
     return () => { active = false; };
   }, []);
 
-  const allRecords = contentQuery.data ?? [];
+  const storedRecords = contentQuery.data ?? [];
+  const allRecords = storedRecords.filter((record) => record.record_key !== SITE_CONTENT_BOOTSTRAP_KEY);
   const visibleRecords = useMemo(() => {
     const query = search.trim().toLowerCase();
     return allRecords.filter((record) => {
@@ -195,7 +196,7 @@ const ContentManager = () => {
   const pageCount = Math.max(1, Math.ceil(visibleRecords.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
   const pageRecords = visibleRecords.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-  const canImportDefaults = allRecords.length < initialSiteContentSeeds.length;
+  const canImportDefaults = !storedRecords.some((record) => record.record_key === SITE_CONTENT_BOOTSTRAP_KEY);
 
   const openNewRecord = (type: SiteContentType) => {
     const templateRow = initialSiteContentSeeds.find((row) => row.content_type === type);
@@ -294,6 +295,13 @@ const ContentManager = () => {
         const imported = Math.min(start + batch.length, initialSiteContentSeeds.length);
         setImportProgress(`Adding existing records… ${imported.toLocaleString()} of ${initialSiteContentSeeds.length.toLocaleString()}`);
       }
+      const { error: bootstrapError } = await supabase.from("site_content").upsert({
+        content_type: "category",
+        record_key: SITE_CONTENT_BOOTSTRAP_KEY,
+        payload: { system: "seed-complete" },
+        is_published: true,
+      }, { onConflict: "content_type,record_key" });
+      if (bootstrapError) throw bootstrapError;
       await queryClient.invalidateQueries({ queryKey: ["site-content"] });
       toast.success("Existing content is ready to edit.");
     } catch (error) {

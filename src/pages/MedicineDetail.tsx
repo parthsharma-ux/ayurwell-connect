@@ -2,15 +2,17 @@ import { useParams } from "react-router-dom";
 import LocalizedLink from "@/components/LocalizedLink";
 import Layout from "@/components/layout/Layout";
 import SEO from "@/components/SEO";
-import { medicines } from "@/data/medicines";
+import { medicines as bundledMedicines } from "@/data/medicines";
 import { ArrowLeft, Package, Tag, AlertTriangle, Pill, MessageCircle } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { getLocalizedMedicine, useDataTranslations } from "@/lib/localizedData";
+import { useDataTranslations } from "@/lib/localizedData";
+import { useLocalizedSiteContentCollection } from "@/hooks/useSiteContent";
 
 const MedicineDetail = () => {
   const { id } = useParams();
   const { language, t } = useLanguage();
   const labels = useDataTranslations(language);
+  const { records: medicines } = useLocalizedSiteContentCollection("medicine", language, bundledMedicines);
   
   const rawMedicine = medicines.find((m) => m.id === id);
 
@@ -18,7 +20,7 @@ const MedicineDetail = () => {
     return <Layout><div className="container py-20 text-center">{language === "hi" ? "दवाई नहीं मिली" : "Medicine not found"}</div></Layout>;
   }
 
-  const medicine = getLocalizedMedicine(rawMedicine, language);
+  const medicine = rawMedicine;
   const alternatives = medicines.filter((m) => rawMedicine.alternatives.includes(m.name) || rawMedicine.alternatives.some((a) => m.name.includes(a))).slice(0, 3);
 
   const productLd = {
